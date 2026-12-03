@@ -1,6 +1,6 @@
 # Phreak spec
 
-Status: plugin v0.1.2, 2026-12-03. On 2026-11-22 a scripted spoken test of an
+Status: plugin v0.1.3, 2026-12-03. On 2026-11-22 a scripted spoken test of an
 earlier build passed through the server (reply, lookup, gated send; ~0.8 s to
 the first audio byte). On 2026-11-23 the owner's first voice session, while
 only listening, logged 7 speech starts and 4 replies talked over: room noise
@@ -10,8 +10,10 @@ thread through and sending: 3 speech starts, none false; the gate kept out 80 so
 sat at the -62 dBFS limit and the voice peaked at -10 to -16 dBFS. By
 2026-12-03 the owner found v0.1.1's shorter spoken replies (§4.6) much
 better. v0.1.2 adds the interruption gate (§4.2) and session debug info; the
-owner ran a build with both in three sessions (2026-11-27 to 12-01). Not
-separately confirmed by voice: stop, "tell it now", announcements, reconnects,
+owner ran a build with both in three sessions (2026-11-27 to 12-01). v0.1.3
+holds the gate open only on a voice (§4.2), after walking noise kept a turn
+from ending on the owner's walk on 2026-12-03; checked on recordings, not yet
+on a walk. Not separately confirmed by voice: stop, "tell it now", announcements, reconnects,
 unsend, drafts, new threads and answering question cards.
 
 ## 1. What Phreak is
