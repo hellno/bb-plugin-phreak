@@ -25,13 +25,14 @@ when you say "send that".
   working at any time, and nobody has checked whether the ChatGPT or Codex
   terms allow it; see [the risk note](SPEC.md#41-provider).
 
-**Status:** v0.1. On 2026-11-22 a scripted spoken test of an earlier build
+**Status:** v0.1.1. On 2026-11-22 a scripted spoken test of an earlier build
 passed through the server (a reply, a lookup and a send, about 0.8 s to the
 first audio byte). On 2026-11-23 its author's first voice session showed room
 noise taken for speech and cutting replies off. With the noise gate added
 since, the author's sessions on 2026-11-24 (AirPods, about 4 minutes) went
 well: talking the thread through and sending, with no false starts, and the
-gate kept out sounds up to -25 dBFS. Not separately confirmed by voice: stop,
+gate kept out sounds up to -25 dBFS. By 2026-12-03 the author found
+v0.1.1's shorter spoken replies much better. Not separately confirmed by voice: stop,
 "tell it now", announcements, reconnects, unsend, drafts, new threads and
 question cards. See [SPEC.md](SPEC.md).
 
