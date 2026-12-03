@@ -1,5 +1,5 @@
-// The mic's noise gate: only sustained sound well above the room's quiet floor
-// reaches OpenAI's voice detection; everything else goes out as silence. One
+// The mic's noise gate: only sustained, voiced sound well above the room's quiet
+// floor reaches OpenAI's voice detection; everything else goes out as silence. One
 // frame comes out for every frame in, so the stream keeps its timing. No DOM,
 // so it runs in node for simulation.
 
@@ -14,7 +14,7 @@ const CANDIDATE_DB = 6; // above the floor, a frame may be the start of speech a
 const MAX_HELD = 12; // ~480 ms of onset kept back while deciding, released on open
 const QUIET_FRAMES = 3; // ~120 ms below the candidate level ends a held sound; shorter dips are gaps between syllables
 const HYSTERESIS_DB = 6; // stays open down to this much below the open threshold
-const HANG_FRAMES = 12; // ~480 ms open after the level drops, for gaps between words
+const HANG_FRAMES = 12; // ~480 ms open after the last voiced frame, for gaps between words and unvoiced sounds
 const STEADY_FRAMES = 75; // ~3 s open at a near-constant level: steady noise such as a fan
 const STEADY_STEP_DB = 2; // mean change from frame to frame: noise jitters under 1 dB, even when it drifts or cycles; speech swings about 4
 const MIN_OPEN_DB = -50; // never opens on near-silence
@@ -35,6 +35,8 @@ export type GateStats = {
   rejected: number;
   /** Times a steady sound held the gate open and became the new floor. */
   relearned: number;
+  /** Times the gate closed on sound that was still loud but no longer voiced: rustle, steps or wind after you spoke. */
+  unvoicedCloses: number;
   floorDb: number;
   /** The floor after warm-up and at its highest: a climbing floor points to auto gain. */
   firstFloorDb: number | null;
@@ -116,6 +118,7 @@ export class NoiseGate {
     strictOpens: 0,
     rejected: 0,
     relearned: 0,
+    unvoicedCloses: 0,
     floorDb: -60,
     firstFloorDb: null,
     maxFloorDb: -120,
@@ -159,7 +162,13 @@ export class NoiseGate {
       this.steady.push(voice);
       if (this.steady.length > STEADY_FRAMES) this.steady.shift();
       if (voice >= openAt - HYSTERESIS_DB) {
-        this.hang = HANG_FRAMES;
+        // Staying open takes what opening took: a voice. Loud sound without one, such as rustle or wind, runs the hang out.
+        if (hasVoicing(frame)) this.hang = HANG_FRAMES;
+        else if (--this.hang <= 0) {
+          this.close();
+          stats.unvoicedCloses++;
+          return [frame];
+        }
         if (this.steady.length === STEADY_FRAMES && meanStep(this.steady) < STEADY_STEP_DB) {
           // Open 3 s at a near-constant level: steady noise, not speech. It becomes the floor.
           this.floor = clamp(voice, FLOOR_MIN_DB, FLOOR_MAX_DB);

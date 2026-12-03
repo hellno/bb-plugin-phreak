@@ -118,10 +118,14 @@ unchecked. Usage counts against the plan.
     an average of at least 3 dB. The pitch check runs on
     loud candidates at 6 kHz after removing low-frequency rumble. The
     original mic audio stays buffered for up to 480 ms and is released when
-    the gate opens, preserving the onset of speech. The gate stays
-    open while most of each frame is voice, and 480 ms past it, for gaps
-    between words. When Phreak starts talking, an open gate closes and the
-    sound must pass the stricter test again.
+    the gate opens, preserving the onset of speech. Staying open takes the
+    same evidence as opening: the gate stays open for 480 ms after the last
+    frame that is loud enough to hold it (6 dB under the open level) and
+    has a voice pitch. Those 480 ms bridge gaps between words and unvoiced
+    sounds. Loud sound without a pitch, such as rustle, steps or wind
+    after you speak, then closes it, so voice detection hears your pause
+    and can end your turn. When Phreak starts talking, an open gate closes
+    and the sound must pass the stricter test again.
   - The open threshold stays between -50 and -32 dBFS (-38 and -32 while
     Phreak is audible). The floor learns from closed frames, quick to fall and
     slow to rise, between -62 and -35 dBFS; digital silence (below -90) and
@@ -132,9 +136,14 @@ unchecked. Usage counts against the plan.
   - Offline replays with playback marked active kept four jacket recordings
     and three road-traffic recordings silent at both capture frame sizes.
     Recorded “yes” and “no” both opened the gate. These checks used recorded
-    PCM. Live headset performance still needs a field check. Horns and nearby
-    voices can pass. Quiet, level speech and very short interruptions can be
-    missed.
+    PCM. A replayed 37 s walk, 75% speech over a quiet street with jacket
+    rustle, footsteps or wind gusts, passed 18–76% of the pauses before the
+    voice rule and 8–22% after. Every recorded speech clip kept the same
+    voice frames. Live headset performance still needs a field check. Horns,
+    nearby voices and scrubbing can pass, and once you have spoken they hold
+    the gate open like your voice. A nearby voice in the walk replay kept it
+    open 92–93% of the time. Muting ends your turn then. Quiet, level speech and
+    very short interruptions can be missed.
 - **Meter:** the bars follow the mic. They are faint while the gate keeps the
   sound out and full while Phreak hears speech, so a dead mic (flat) differs
   from filtered noise (faint).
@@ -144,7 +153,8 @@ unchecked. Usage counts against the plan.
   early); and replies you talked over (from the browser's playback reports).
   The mic report, sent by the panel every 10 s and at End: the device name,
   the browser's echo, noise and gain settings, gate opens (and those while
-  Phreak spoke), share of time open, sounds kept out, relearned floors, the
+  Phreak spoke), share of time open, sounds kept out, relearned floors,
+  closes on loud sound without a voice pitch, the
   floor at start, now and at its highest, and the loudest sound kept out and
   passed. A floor that climbs while you only listen points to the browser's
   auto gain, the next thing to turn off; `server_vad` would trade away the

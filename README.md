@@ -134,6 +134,9 @@ The panel says how to fix most problems. The common ones:
   session, use **Copy session debug info** to share the mic levels and log lookup.
 - **It doesn't hear you:** if the bars stay faint while you talk, speak closer
   to the mic, or share the session debug info with an agent.
+- **It never answers:** if the bars stay full after you stop talking, a nearby
+  voice or a horn is keeping your turn open. Press Mute and Phreak answers
+  within a few seconds; unmute to talk again.
 
 ## Develop
 

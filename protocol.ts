@@ -55,6 +55,7 @@ export type MicReport = {
   strictOpens: number;
   rejected: number;
   relearned: number;
+  unvoicedCloses: number;
   floorDb: number;
   firstFloorDb: number | null;
   maxFloorDb: number;
