@@ -35,7 +35,7 @@ export type GateStats = {
   rejected: number;
   /** Times a steady sound held the gate open and became the new floor. */
   relearned: number;
-  /** Times the gate closed where loudness alone would have held it open: rustle, steps or wind after you spoke. */
+  /** Times the gate closed on sound loud enough to hold it but without a voice: rustle, steps or wind after you spoke. */
   unvoicedCloses: number;
   floorDb: number;
   /** The floor after warm-up and at its highest: a climbing floor points to auto gain. */
@@ -131,7 +131,6 @@ export class NoiseGate {
   private steady: number[] = []; // the voice level of the current sound's recent frames, for the steady-noise test
   private wasStrict = false;
   private hang = 0; // frames left open: refilled by voiced frames
-  private levelHang = 0; // the same refilled by loud frames alone, to count the closes voicing caused
 
   /** Takes one frame; returns the frames to send now, each the frame itself or silence of its length. */
   push(frame: Float32Array, strict: boolean): Float32Array[] {
@@ -162,11 +161,10 @@ export class NoiseGate {
       stats.speechPeakDb = Math.max(stats.speechPeakDb, round(db));
       const steady = this.isSteady(voice);
       const holding = voice >= openAt - HYSTERESIS_DB;
-      this.levelHang = holding ? HANG_FRAMES : this.levelHang - 1;
       // Staying open takes what opening took: a voice. Loud sound without one, such as rustle or wind, runs the hang out.
       if (holding && hasVoicing(frame)) this.hang = HANG_FRAMES;
       else if (--this.hang <= 0) {
-        if (this.levelHang > 0) stats.unvoicedCloses++;
+        if (holding) stats.unvoicedCloses++;
         this.close();
         return [frame];
       }
@@ -202,7 +200,7 @@ export class NoiseGate {
       meanStep(loudFrames.map((held) => held.db)) >= ATTACK_STEP_DB
     ) {
       this.open = true;
-      this.hang = this.levelHang = HANG_FRAMES;
+      this.hang = HANG_FRAMES;
       this.steady = [];
       stats.opens++;
       if (strict) stats.strictOpens++;
@@ -225,7 +223,6 @@ export class NoiseGate {
   private close(): void {
     this.open = false;
     this.hang = 0;
-    this.levelHang = 0;
     this.steady = [];
   }
 

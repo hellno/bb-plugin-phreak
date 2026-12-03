@@ -156,10 +156,10 @@ unchecked. Usage counts against the plan.
   The mic report, sent by the panel every 10 s and at End: the device name,
   the browser's echo, noise and gain settings, gate opens (and those while
   Phreak spoke), share of time open, sounds kept out, relearned floors,
-  closes that loudness alone would have held open, the floor at start, now
-  and at its highest, and the loudest sound kept out and passed. A floor that
-  climbs while you only listen points to the browser's auto gain, the next
-  thing to turn off; `server_vad` would trade away the pause handling.
+  closes on loud sound without a voice pitch, the floor at start, now and at
+  its highest, and the loudest sound kept out and passed. A floor that climbs
+  while you only listen points to the browser's auto gain, the next thing to
+  turn off; `server_vad` would trade away the pause handling.
 - **Down:** a JSON `audio_start { itemId }` precedes each assistant item's PCM.
   The browser schedules it gaplessly and counts the samples played per item.
 - **Barge-in:** on `speech_started` the server sends `interrupt`, stops
