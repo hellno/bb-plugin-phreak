@@ -11,7 +11,7 @@ export function micLine(report: unknown): string {
   return (
     `mic "${device || "unnamed"}" echo ${flag("echoCancellation")}, noise ${flag("noiseSuppression")}, gain ${flag("autoGainControl")}; ` +
     `gate opened ${n("opens")} times (${n("strictOpens")} while Phreak spoke), open ${openShare} of ${frames} frames, ` +
-    `${n("rejected")} sounds kept out, ${n("relearned")} steady sounds relearned; ` +
+    `${n("rejected")} sounds kept out, ${n("relearned")} steady sounds relearned, ${n("unvoicedCloses")} closes on sound without voice; ` +
     `floor ${n("firstFloorDb")} dB at start, ${n("floorDb")} now, ${n("maxFloorDb")} highest; ` +
     `loudest kept out ${n("noisePeakDb")} dB, loudest passed ${n("speechPeakDb")} dB`
   );
